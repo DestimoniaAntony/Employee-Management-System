@@ -1,0 +1,216 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+{% block content %}
+
+
+
+
+        <div class="page-wrapper">
+            <!-- ============================================================== -->
+            <!-- Bread crumb and right sidebar toggle -->
+            <!-- ============================================================== -->
+             <div class="page-breadcrumb">
+                <div class="row">
+                    <div class="col-12 d-flex no-block align-items-center">
+                        <h4 class="page-title">Dashboard</h4>
+                        <div class="ml-auto text-right">
+                            <nav aria-label="breadcrumb">
+                                <ol class="breadcrumb">
+                                    <li class="breadcrumb-item"><a href="#">Home</a></li>
+                                    <li class="breadcrumb-item active" aria-current="page">Library</li>
+                                </ol>
+                            </nav>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- ============================================================== -->
+            <!-- End Bread crumb and right sidebar toggle -->
+            <!-- ============================================================== -->
+            <!-- ============================================================== -->
+            <!-- Container fluid  -->
+            <!-- ============================================================== -->
+            <div class="container-fluid">
+                <!-- Welcome Message -->
+                <div class="row mb-4">
+                    <div class="col-12">
+                        <div class="card">
+                            <div class="card-body">
+                                <h3 class="card-title">Welcome to Employee Management System</h3>
+                                <p class="card-text">Manage your employees and create dynamic forms with ease. Use the cards below to navigate through different features.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- ============================================================== -->
+                <!-- Statistics Cards  -->
+                <!-- ============================================================== -->
+                <!-- Statistics Cards -->
+                <div class="row">
+                    <!-- Total Forms Card -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card card-hover">
+                            <a href="{% url 'adminapp:form_list' %}" style="text-decoration: none;">
+                                <div class="box bg-primary text-center">
+                                    <h1 class="font-light text-white"><i class="mdi mdi-file-document"></i></h1>
+                                    <h6 class="text-white">Total Forms</h6>
+                                    <h3 class="text-white">{{ total_forms }}</h3>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Total Employees Card -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card card-hover">
+                            <a href="{% url 'adminapp:employee_list' %}" style="text-decoration: none;">
+                                <div class="box bg-success text-center">
+                                    <h1 class="font-light text-white"><i class="mdi mdi-account-multiple"></i></h1>
+                                    <h6 class="text-white">Total Employees</h6>
+                                    <h3 class="text-white">{{ total_employees }}</h3>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- Active Forms Card -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card card-hover">
+                            <div class="box bg-info text-center">
+                                <h1 class="font-light text-white"><i class="mdi mdi-check-circle"></i></h1>
+                                <h6 class="text-white">Active Forms</h6>
+                                <h3 class="text-white">{{ active_forms }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Total Fields Card -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card card-hover">
+                            <div class="box bg-warning text-center">
+                                <h1 class="font-light text-white"><i class="mdi mdi-format-list-bulleted"></i></h1>
+                                <h6 class="text-white">Total Fields</h6>
+                                <h3 class="text-white">{{ total_fields }}</h3>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Quick Actions Cards -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h4 class="mb-3">Quick Actions</h4>
+                    </div>
+                    
+                    <!-- Create New Form -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card card-hover">
+                            <a href="{% url 'adminapp:form_create' %}" style="text-decoration: none;">
+                                <div class="box bg-cyan text-center">
+                                    <h1 class="font-light text-white"><i class="mdi mdi-plus-circle"></i></h1>
+                                    <h6 class="text-white">Create Form</h6>
+                                    <p class="text-white-50">Design new employee form</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    
+                    <!-- View All Forms -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card card-hover">
+                            <a href="{% url 'adminapp:form_list' %}" style="text-decoration: none;">
+                                <div class="box bg-info text-center">
+                                    <h1 class="font-light text-white"><i class="mdi mdi-view-list"></i></h1>
+                                    <h6 class="text-white">All Forms</h6>
+                                    <p class="text-white-50">Manage forms</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- View All Employees -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card card-hover">
+                            <a href="{% url 'adminapp:employee_list' %}" style="text-decoration: none;">
+                                <div class="box bg-warning text-center">
+                                    <h1 class="font-light text-white"><i class="mdi mdi-account-multiple"></i></h1>
+                                    <h6 class="text-white">All Employees</h6>
+                                    <p class="text-white-50">Manage employees</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- API & System Cards -->
+                <div class="row mt-4">
+                    <div class="col-12">
+                        <h4 class="mb-3">System & API</h4>
+                    </div>
+                    
+                    <!-- API Documentation -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card card-hover">
+                            <a href="/api/" target="_blank" style="text-decoration: none;">
+                                <div class="box bg-dark text-center">
+                                    <h1 class="font-light text-white"><i class="mdi mdi-code-tags"></i></h1>
+                                    <h6 class="text-white">API Browser</h6>
+                                    <p class="text-white-50">Test API endpoints</p>
+                                </div>
+                            </a>
+                        </div>
+                    </div>
+                    
+                    <!-- JWT Authentication -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card card-hover">
+                            <div class="box bg-secondary text-center">
+                                <h1 class="font-light text-white"><i class="mdi mdi-key"></i></h1>
+                                <h6 class="text-white">JWT Auth</h6>
+                                <p class="text-white-50">Token-based auth</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Database -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card card-hover">
+                            <div class="box bg-primary text-center">
+                                <h1 class="font-light text-white"><i class="mdi mdi-database"></i></h1>
+                                <h6 class="text-white">SQLite DB</h6>
+                                <p class="text-white-50">Local database</p>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- System Status -->
+                    <div class="col-md-6 col-lg-3">
+                        <div class="card card-hover">
+                            <div class="box bg-success text-center">
+                                <h1 class="font-light text-white"><i class="mdi mdi-check-circle"></i></h1>
+                                <h6 class="text-white">System OK</h6>
+                                <p class="text-white-50">All systems running</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+               
+            </div>
+            <!-- ============================================================== -->
+            <!-- End Container fluid  -->
+            <!-- ============================================================== -->
+            <!-- ============================================================== -->
+            <!-- footer -->
+            <!-- ============================================================== -->
+            <footer class="footer text-center">
+                Developed by Destimonia</a>.
+            </footer>
+            <!-- ============================================================== -->
+            <!-- End footer -->
+            <!-- ============================================================== -->
+        </div>
+        
+{% endblock %}

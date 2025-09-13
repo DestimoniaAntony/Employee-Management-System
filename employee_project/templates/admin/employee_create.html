@@ -1,0 +1,350 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+/* Custom responsive styles for employee creation */
+@media (max-width: 768px) {
+    .page-titles {
+        padding: 15px 0;
+    }
+    
+    .page-titles h3 {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+    }
+    
+    .breadcrumb {
+        font-size: 0.875rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .form-control {
+        font-size: 0.875rem;
+    }
+    
+    .btn {
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid {
+        padding: 10px;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+    }
+    
+    .form-control {
+        font-size: 0.8rem;
+        padding: 0.5rem;
+    }
+}
+
+/* Form styling */
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0, 123, 255, 0.25);
+}
+
+/* Dynamic fields styling */
+.dynamic-fields-container {
+    background: #f8f9fa;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+}
+
+.field-group {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.field-group:last-child {
+    margin-bottom: 0;
+}
+
+.field-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+}
+
+.field-required {
+    color: #dc3545;
+}
+
+.field-help {
+    font-size: 0.875rem;
+    color: #6c757d;
+    margin-top: 0.25rem;
+}
+
+/* Field type specific styling */
+.field-type-text {
+    border-left: 4px solid #007bff;
+}
+
+.field-type-number {
+    border-left: 4px solid #28a745;
+}
+
+.field-type-email {
+    border-left: 4px solid #ffc107;
+}
+
+.field-type-date {
+    border-left: 4px solid #17a2b8;
+}
+
+.field-type-password {
+    border-left: 4px solid #dc3545;
+}
+
+.field-type-textarea {
+    border-left: 4px solid #6f42c1;
+}
+
+.field-type-select {
+    border-left: 4px solid #fd7e14;
+}
+
+.field-type-radio {
+    border-left: 4px solid #20c997;
+}
+
+.field-type-checkbox {
+    border-left: 4px solid #e83e8c;
+}
+
+/* Button styling */
+.btn {
+    transition: all 0.2s ease-in-out;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* Form validation */
+.is-invalid {
+    border-color: #dc3545;
+}
+
+.invalid-feedback {
+    display: block;
+    width: 100%;
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    color: #dc3545;
+}
+
+/* Checkbox and radio styling */
+.form-check-input:checked {
+    background-color: #007bff;
+    border-color: #007bff;
+}
+
+.form-check-label {
+    margin-left: 0.5rem;
+    font-weight: normal;
+}
+</style>
+
+<div class="page-wrapper">
+    <!-- ============================================================== -->
+    <!-- Bread crumb and right sidebar toggle -->
+    <!-- ============================================================== -->
+    <div class="page-breadcrumb">
+        <div class="row">
+            <div class="col-12 d-flex no-block align-items-center">
+                <h4 class="page-title">{{ title|default:"Create Employee" }}</h4>
+                <div class="ml-auto text-right">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'adminapp:index' %}">Admin</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'adminapp:employee_list' %}">Employees</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">
+                                {% if employee %}Edit{% else %}Create{% endif %}
+                            </li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ============================================================== -->
+    <!-- End Bread crumb and right sidebar toggle -->
+    <!-- ============================================================== -->
+    
+    <!-- ============================================================== -->
+    <!-- Container fluid  -->
+    <!-- ============================================================== -->
+    <div class="container-fluid">
+        <!-- ============================================================== -->
+        <!-- Start Page Content -->
+        <!-- ============================================================== -->
+        
+        <form method="post" id="employee-form">
+            {% csrf_token %}
+            
+            <!-- Form Information -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="card-title">
+                                <i class="mdi mdi-information"></i> Form Information
+                            </h4>
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label>Form</label>
+                                        <input type="text" class="form-control" value="{{ dynamic_form.name }}" readonly>
+                                        <small class="form-text text-muted">This employee will be created using the "{{ dynamic_form.name }}" form</small>
+                                    </div>
+                                </div>
+                                <div class="col-md-6">
+                                    <div class="form-group">
+                                        <label for="{{ form.is_active.id_for_label }}">Status</label>
+                                        <div class="form-check">
+                                            {{ form.is_active }}
+                                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                                Active
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Dynamic Fields -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body">
+                            <h4 class="card-title">
+                                <i class="mdi mdi-form-select"></i> Employee Information
+                            </h4>
+                            
+                            <div class="dynamic-fields-container">
+                                {% for form_field in form %}
+                                    {% if form_field.name != 'form' and form_field.name != 'is_active' %}
+                                        <div class="form-group">
+                                            <label for="{{ form_field.id_for_label }}" class="field-label">
+                                                {{ form_field.label }}
+                                                {% if form_field.field.required %}
+                                                    <span class="field-required">*</span>
+                                                {% endif %}
+                                            </label>
+                                            {{ form_field }}
+                                            {% if form_field.help_text %}
+                                                <div class="field-help">{{ form_field.help_text }}</div>
+                                            {% endif %}
+                                            {% if form_field.errors %}
+                                                <div class="invalid-feedback d-block">
+                                                    {{ form_field.errors }}
+                                                </div>
+                                            {% endif %}
+                                        </div>
+                                    {% endif %}
+                                {% endfor %}
+                                
+                                <!-- Hidden form field -->
+                                {{ form.form }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="row">
+                <div class="col-12">
+                    <div class="card">
+                        <div class="card-body text-center">
+                            <button type="submit" class="btn btn-success btn-lg mr-3">
+                                <i class="mdi mdi-content-save"></i> 
+                                {% if employee %}Update Employee{% else %}Create Employee{% endif %}
+                            </button>
+                            <a href="{% url 'adminapp:employee_list' %}" class="btn btn-secondary btn-lg">
+                                <i class="mdi mdi-arrow-left"></i> Cancel
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Form validation
+    $('#employee-form').on('submit', function(e) {
+        let hasErrors = false;
+        
+        // Clear previous error states
+        $('.form-control').removeClass('is-invalid');
+        $('.invalid-feedback').remove();
+        
+        // Validate required fields
+        $('input[required], select[required], textarea[required]').each(function() {
+            if (!$(this).val().trim()) {
+                $(this).addClass('is-invalid');
+                $(this).after('<div class="invalid-feedback">This field is required.</div>');
+                hasErrors = true;
+            }
+        });
+        
+        // Validate email fields
+        $('input[type="email"]').each(function() {
+            const email = $(this).val();
+            if (email && !isValidEmail(email)) {
+                $(this).addClass('is-invalid');
+                $(this).after('<div class="invalid-feedback">Please enter a valid email address.</div>');
+                hasErrors = true;
+            }
+        });
+        
+        if (hasErrors) {
+            e.preventDefault();
+            $('html, body').animate({
+                scrollTop: $('.is-invalid').first().offset().top - 100
+            }, 500);
+        }
+    });
+    
+    // Email validation function
+    function isValidEmail(email) {
+        const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return emailRegex.test(email);
+    }
+    
+    // Auto-focus on first field
+    $('input:visible, select:visible, textarea:visible').first().focus();
+});
+</script>
+
+{% endblock %}

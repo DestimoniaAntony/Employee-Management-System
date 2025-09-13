@@ -1,0 +1,663 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+/* Enhanced form styling */
+.form-container {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+.form-card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.1);
+    padding: 2rem;
+    margin-bottom: 2rem;
+}
+
+.form-header {
+    text-align: center;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 2px solid #f8f9fa;
+}
+
+.form-header h2 {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.form-header p {
+    color: #6c757d;
+    margin: 0;
+}
+
+.form-group {
+    margin-bottom: 1.5rem;
+}
+
+.form-group label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+    display: block;
+}
+
+.form-control {
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    font-size: 1rem;
+    transition: all 0.3s ease;
+    width: 100%;
+}
+
+.form-control:focus {
+    border-color: #007bff;
+    box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25);
+    outline: none;
+}
+
+.btn {
+    padding: 0.75rem 2rem;
+    border-radius: 8px;
+    font-weight: 600;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+}
+
+.btn-primary {
+    background: linear-gradient(45deg, #007bff, #0056b3);
+    color: white;
+}
+
+.btn-primary:hover {
+    background: linear-gradient(45deg, #0056b3, #004085);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,123,255,0.3);
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #5a6268;
+    transform: translateY(-2px);
+}
+
+.btn-success {
+    background: linear-gradient(45deg, #28a745, #20c997);
+    color: white;
+}
+
+.btn-success:hover {
+    background: linear-gradient(45deg, #20c997, #17a2b8);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(40,167,69,0.3);
+}
+
+.formset-container {
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 2rem;
+    background: #f8f9fa;
+}
+
+.formset-item {
+    background: white;
+    border: 1px solid #dee2e6;
+    border-radius: 8px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+    position: relative;
+    transition: all 0.3s ease;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.formset-item:hover {
+    border-color: #007bff;
+    box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+    transform: translateY(-2px);
+}
+
+.delete-btn {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    background: #dc3545;
+    color: white;
+    border: none;
+    border-radius: 50%;
+    width: 30px;
+    height: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    font-size: 14px;
+}
+
+.delete-btn:hover {
+    background: #c82333;
+    transform: scale(1.1);
+}
+
+.add-field-btn {
+    background: linear-gradient(45deg, #007bff, #0056b3);
+    border: none;
+    color: white;
+    padding: 12px 24px;
+    border-radius: 25px;
+    font-weight: 600;
+    transition: all 0.3s ease;
+    box-shadow: 0 4px 8px rgba(0,123,255,0.3);
+    margin-bottom: 2rem;
+}
+
+.add-field-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px rgba(0,123,255,0.4);
+    background: linear-gradient(45deg, #0056b3, #004085);
+}
+
+.action-buttons {
+    text-align: center;
+    margin-top: 2rem;
+    padding-top: 2rem;
+    border-top: 2px solid #f8f9fa;
+}
+
+.action-buttons .btn {
+    margin: 0 0.5rem;
+}
+
+@media (max-width: 768px) {
+    .form-container {
+        padding: 1rem;
+    }
+    
+    .form-card {
+        padding: 1.5rem;
+    }
+    
+    .action-buttons .btn {
+        display: block;
+        width: 100%;
+        margin: 0.5rem 0;
+    }
+}
+</style>
+
+<div class="page-wrapper">
+    <!-- ============================================================== -->
+    <!-- Bread crumb and right sidebar toggle -->
+    <!-- ============================================================== -->
+    <div class="page-breadcrumb">
+        <div class="row">
+            <div class="col-12 d-flex no-block align-items-center">
+                <h4 class="page-title">Edit Form - {{ dynamic_form.name }}</h4>
+                <div class="ml-auto text-right">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'adminapp:index' %}">Admin</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'adminapp:form_list' %}">Forms</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">
+                                Edit Form
+                            </li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ============================================================== -->
+    <!-- End Bread crumb and right sidebar toggle -->
+    <!-- ============================================================== -->
+    
+    <!-- ============================================================== -->
+    <!-- Container fluid  -->
+    <!-- ============================================================== -->
+    <div class="container-fluid">
+        <!-- ============================================================== -->
+        <!-- Start Page Content -->
+        <!-- ============================================================== -->
+        
+        <div class="form-container">
+            <div class="form-card">
+                <div class="form-header">
+                    <h2><i class="mdi mdi-pencil"></i> Edit Form</h2>
+                    <p>Update form information and manage fields</p>
+                </div>
+                
+                <form id="form-edit-form" method="POST">
+                    {% csrf_token %}
+                    
+                    <!-- Form Basic Information -->
+                    <div class="form-group">
+                        <label for="{{ form.name.id_for_label }}">Form Name <span class="text-danger">*</span></label>
+                        {{ form.name }}
+                        {% if form.name.errors %}
+                            <div class="text-danger">{{ form.name.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="{{ form.description.id_for_label }}">Description</label>
+                        {{ form.description }}
+                        {% if form.description.errors %}
+                            <div class="text-danger">{{ form.description.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <div class="form-group">
+                        <div class="form-check">
+                            {{ form.is_active }}
+                            <label class="form-check-label" for="{{ form.is_active.id_for_label }}">
+                                Active
+                            </label>
+                        </div>
+                        {% if form.is_active.errors %}
+                            <div class="text-danger">{{ form.is_active.errors }}</div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- Form Fields Section -->
+                    <div class="formset-container">
+                        <h4><i class="mdi mdi-form-select"></i> Form Fields</h4>
+                        {{ formset.management_form }}
+                        
+                        <!-- Show formset errors -->
+                        {% if formset.non_form_errors %}
+                            <div class="alert alert-danger">
+                                <strong>Form Errors:</strong>
+                                {{ formset.non_form_errors }}
+                            </div>
+                        {% endif %}
+                        
+                        <div id="formset-area">
+                            {% for field_form in formset %}
+                                <div class="formset-item" data-form-index="{{ forloop.counter0 }}">
+                                    <button type="button" class="delete-btn" onclick="removeField(this)">
+                                        <i class="mdi mdi-close"></i>
+                                    </button>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label>Field Label <span class="text-danger">*</span></label>
+                                                {{ field_form.label }}
+                                                {% if field_form.label.errors %}
+                                                    <div class="text-danger">{{ field_form.label.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label>Field Type <span class="text-danger">*</span></label>
+                                                {{ field_form.field_type }}
+                                                {% if field_form.field_type.errors %}
+                                                    <div class="text-danger">{{ field_form.field_type.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-group">
+                                                <label>Order</label>
+                                                {{ field_form.order }}
+                                                {% if field_form.order.errors %}
+                                                    <div class="text-danger">{{ field_form.order.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-group">
+                                                <div class="form-check d-flex align-items-center">
+                                                    <label class="form-check-label me-2 mb-0" for="{{ field_form.is_required.id_for_label }}">
+                                                        Required:
+                                                    </label>
+                                                    <input type="checkbox" 
+                                                           name="{{ field_form.is_required.name }}" 
+                                                           id="{{ field_form.is_required.id_for_label }}" 
+                                                           class="form-check-input" 
+                                                           {% if field_form.is_required.value %}checked{% endif %}>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-group">
+                                                <label>Placeholder</label>
+                                                {{ field_form.placeholder }}
+                                                {% if field_form.placeholder.errors %}
+                                                    <div class="text-danger">{{ field_form.placeholder.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Help Text</label>
+                                                {{ field_form.help_text }}
+                                                {% if field_form.help_text.errors %}
+                                                    <div class="text-danger">{{ field_form.help_text.errors }}</div>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label>Options</label>
+                                                {{ field_form.options }}
+                                                {% if field_form.options.errors %}
+                                                    <div class="text-danger">{{ field_form.options.errors }}</div>
+                                                {% endif %}
+                                                <small class="form-text text-muted">
+                                                    <strong>Example:</strong><br>
+                                                    Option 1<br>
+                                                    Option 2<br>
+                                                    Option 3<br>
+                                                    <em>Enter each option on a new line (for select/radio/checkbox fields)</em>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Hidden fields -->
+                                    {{ field_form.id }}
+                                    {{ field_form.DELETE }}
+                                </div>
+                            {% empty %}
+                                <!-- Show a default field if formset is empty -->
+                                <div class="formset-item" data-form-index="0">
+                                    <button type="button" class="delete-btn" onclick="removeField(this)">
+                                        <i class="mdi mdi-close"></i>
+                                    </button>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label for="id_formfield_set-0-label">Field Label <span class="text-danger">*</span></label>
+                                                <input type="text" name="formfield_set-0-label" id="id_formfield_set-0-label" class="form-control" placeholder="Enter field label">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-3">
+                                            <div class="form-group">
+                                                <label for="id_formfield_set-0-field_type">Field Type <span class="text-danger">*</span></label>
+                                                <select name="formfield_set-0-field_type" id="id_formfield_set-0-field_type" class="form-control">
+                                                    <option value="">Select field type</option>
+                                                    <option value="text">Text</option>
+                                                    <option value="number">Number</option>
+                                                    <option value="email">Email</option>
+                                                    <option value="date">Date</option>
+                                                    <option value="password">Password</option>
+                                                    <option value="textarea">Textarea</option>
+                                                    <option value="select">Select</option>
+                                                    <option value="checkbox">Checkbox</option>
+                                                    <option value="radio">Radio</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-group">
+                                                <label for="id_formfield_set-0-order">Order</label>
+                                                <input type="number" name="formfield_set-0-order" id="id_formfield_set-0-order" class="form-control" min="0" value="0">
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-group">
+                                                <div class="form-check d-flex align-items-center">
+                                                    <label class="form-check-label me-2 mb-0" for="id_formfield_set-0-is_required">
+                                                        Required:
+                                                    </label>
+                                                    <input type="checkbox" name="formfield_set-0-is_required" id="id_formfield_set-0-is_required" class="form-check-input">
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-2">
+                                            <div class="form-group">
+                                                <label for="id_formfield_set-0-placeholder">Placeholder</label>
+                                                <input type="text" name="formfield_set-0-placeholder" id="id_formfield_set-0-placeholder" class="form-control" placeholder="Enter placeholder text">
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="row">
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="id_formfield_set-0-help_text">Help Text</label>
+                                                <textarea name="formfield_set-0-help_text" id="id_formfield_set-0-help_text" class="form-control" rows="2" placeholder="Enter help text"></textarea>
+                                            </div>
+                                        </div>
+                                        <div class="col-md-6">
+                                            <div class="form-group">
+                                                <label for="id_formfield_set-0-options">Options</label>
+                                                <textarea name="formfield_set-0-options" id="id_formfield_set-0-options" class="form-control" rows="3" placeholder="Enter options separated by new lines"></textarea>
+                                                <small class="form-text text-muted">
+                                                    <strong>Example:</strong><br>
+                                                    Option 1<br>
+                                                    Option 2<br>
+                                                    Option 3<br>
+                                                    <em>Enter each option on a new line (for select/radio/checkbox fields)</em>
+                                                </small>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <!-- Hidden fields -->
+                                    <input type="hidden" name="formfield_set-0-id" id="id_formfield_set-0-id" value="">
+                                    <input type="hidden" name="formfield_set-0-DELETE" id="id_formfield_set-0-DELETE" value="">
+                                </div>
+                            {% endfor %}
+                        </div>
+                        
+                        <!-- Hidden empty form (used for cloning) -->
+                        <div id="empty-form" style="display:none;">
+                            <div class="formset-item">
+                                <button type="button" class="delete-btn" onclick="removeField(this)">
+                                    <i class="mdi mdi-close"></i>
+                                </button>
+                                
+                                {{ formset.empty_form.as_p }}
+                            </div>
+                        </div>
+                        
+                        <button type="button" class="add-field-btn" id="add-field-btn">
+                            <i class="mdi mdi-plus"></i> Add Field
+                        </button>
+                    </div>
+                    
+                    <!-- Action Buttons -->
+                    <div class="action-buttons">
+                        <button type="submit" class="btn btn-success" id="save-form-btn">
+                            <i class="mdi mdi-content-save"></i> <span class="btn-text">Save Form</span>
+                            <span class="btn-loading" style="display: none;">
+                                <i class="mdi mdi-loading mdi-spin"></i> Saving...
+                            </span>
+                        </button>
+                        <a href="{% url 'adminapp:form_detail' dynamic_form.id %}" class="btn btn-secondary">
+                            <i class="mdi mdi-arrow-left"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+<script>
+$(document).ready(function () {
+    let formsetCount = parseInt($('#id_formfield_set-TOTAL_FORMS').val()) || 0;
+    const maxForms = parseInt($('#id_formfield_set-MAX_NUM_FORMS').val()) || 1000;
+
+    // AJAX Form Submission
+    $('#form-edit-form').on('submit', function(e) {
+        e.preventDefault();
+        
+        const form = $(this);
+        const saveBtn = $('#save-form-btn');
+        const btnText = saveBtn.find('.btn-text');
+        const btnLoading = saveBtn.find('.btn-loading');
+        
+        // Show loading state
+        saveBtn.prop('disabled', true);
+        btnText.hide();
+        btnLoading.show();
+        
+        // Collect form data
+        const formData = new FormData(this);
+        
+        // Make AJAX request
+        $.ajax({
+            url: form.attr('action') || window.location.href,
+            type: 'POST',
+            data: formData,
+            processData: false,
+            contentType: false,
+            headers: {
+                'X-CSRFToken': $('[name=csrfmiddlewaretoken]').val()
+            },
+            success: function(response) {
+                // Check if response contains success message
+                if (response.success) {
+                    // Show success message
+                    showNotification('Form updated successfully!', 'success');
+                    
+                    // Redirect after a short delay
+                    setTimeout(function() {
+                        window.location.href = response.redirect_url || '{% url "adminapp:form_detail" dynamic_form.id %}';
+                    }, 1500);
+                } else {
+                    // Handle validation errors
+                    if (response.errors) {
+                        displayFormErrors(response.errors);
+                    }
+                    showNotification('Please correct the errors below.', 'error');
+                }
+            },
+            error: function(xhr, status, error) {
+                console.error('AJAX Error:', error);
+                showNotification('An error occurred while saving the form. Please try again.', 'error');
+            },
+            complete: function() {
+                // Hide loading state
+                saveBtn.prop('disabled', false);
+                btnText.show();
+                btnLoading.hide();
+            }
+        });
+    });
+
+    // Add new field
+    $('#add-field-btn').on('click', function (e) {
+        e.preventDefault();
+
+        if (formsetCount >= maxForms) {
+            showNotification('Maximum number of fields reached.', 'warning');
+            return;
+        }
+
+        // Clone the empty form template
+        const newFormElement = $('#empty-form')
+            .clone(true) // clone including events
+            .removeAttr('id') // remove the "empty-form" id
+            .show(); // make it visible
+
+        // Replace __prefix__ with actual index
+        newFormElement.html(
+            newFormElement.html().replace(/__prefix__/g, formsetCount)
+        );
+
+        // Insert before the hidden template
+        $('#empty-form').before(newFormElement);
+
+        // Update management form
+        $('#id_formfield_set-TOTAL_FORMS').val(formsetCount + 1);
+        formsetCount++;
+
+        // Scroll to the new field
+        newFormElement[0].scrollIntoView({ behavior: 'smooth', block: 'center' });
+        
+        // Show success message
+        showNotification('New field added successfully!', 'success');
+    });
+
+    // Remove field
+    window.removeField = function (btn) {
+        const formsetItem = btn.closest('.formset-item');
+        const deleteInput = formsetItem.querySelector('input[name$="-DELETE"]');
+        
+        if (deleteInput) {
+            // Mark for deletion
+            deleteInput.value = 'on';
+            formsetItem.style.display = 'none';
+            showNotification('Field marked for deletion.', 'info');
+        } else {
+            // Remove completely if it's a new field
+            formsetItem.remove();
+            let currentCount = parseInt($('#id_formfield_set-TOTAL_FORMS').val());
+            $('#id_formfield_set-TOTAL_FORMS').val(currentCount - 1);
+            formsetCount--;
+            showNotification('Field removed successfully!', 'success');
+        }
+    };
+
+    // Function to display form errors
+    function displayFormErrors(errors) {
+        // Clear previous errors
+        $('.field-error').remove();
+        $('.form-control').removeClass('is-invalid');
+        
+        // Display new errors
+        $.each(errors, function(field, errorList) {
+            const fieldElement = $(`[name="${field}"]`);
+            if (fieldElement.length) {
+                fieldElement.addClass('is-invalid');
+                fieldElement.after(`<div class="field-error text-danger small">${errorList[0]}</div>`);
+            }
+        });
+    }
+
+    // Function to show notifications
+    function showNotification(message, type = 'info') {
+        const alertClass = {
+            'success': 'alert-success',
+            'error': 'alert-danger',
+            'warning': 'alert-warning',
+            'info': 'alert-info'
+        }[type] || 'alert-info';
+        
+        const notification = $(`
+            <div class="alert ${alertClass} alert-dismissible fade show notification" role="alert" style="position: fixed; top: 20px; right: 20px; z-index: 9999; min-width: 300px;">
+                ${message}
+                <button type="button" class="close" data-dismiss="alert" aria-label="Close">
+                    <span aria-hidden="true">&times;</span>
+                </button>
+            </div>
+        `);
+        
+        $('body').append(notification);
+        
+        // Auto remove after 5 seconds
+        setTimeout(function() {
+            notification.alert('close');
+        }, 5000);
+    }
+});
+</script>
+{% endblock %}

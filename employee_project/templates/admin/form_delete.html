@@ -1,0 +1,169 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+/* Custom responsive styles for form delete */
+@media (max-width: 768px) {
+    .page-titles {
+        padding: 15px 0;
+    }
+    
+    .page-titles h3 {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+    }
+    
+    .breadcrumb {
+        font-size: 0.875rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .btn {
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid {
+        padding: 10px;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+    }
+}
+
+/* Warning card styling */
+.warning-card {
+    border-left: 4px solid #dc3545;
+    background: #fff5f5;
+}
+
+.warning-icon {
+    color: #dc3545;
+    font-size: 3rem;
+}
+
+/* Button styling */
+.btn {
+    transition: all 0.2s ease-in-out;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+</style>
+
+<div class="page-wrapper">
+    <!-- ============================================================== -->
+    <!-- Bread crumb and right sidebar toggle -->
+    <!-- ============================================================== -->
+    <div class="page-breadcrumb">
+        <div class="row">
+            <div class="col-12 d-flex no-block align-items-center">
+                <h4 class="page-title">Delete Form</h4>
+                <div class="ml-auto text-right">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'adminapp:index' %}">Admin</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'adminapp:form_list' %}">Forms</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'adminapp:form_detail' dynamic_form.id %}">{{ dynamic_form.name }}</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">Delete</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ============================================================== -->
+    <!-- End Bread crumb and right sidebar toggle -->
+    <!-- ============================================================== -->
+    
+    <!-- ============================================================== -->
+    <!-- Container fluid  -->
+    <!-- ============================================================== -->
+    <div class="container-fluid">
+        <!-- ============================================================== -->
+        <!-- Start Page Content -->
+        <!-- ============================================================== -->
+        
+        <div class="row justify-content-center">
+            <div class="col-md-8 col-lg-6">
+                <div class="card warning-card">
+                    <div class="card-body text-center">
+                        <div class="warning-icon mb-3">
+                            <i class="mdi mdi-alert-circle"></i>
+                        </div>
+                        
+                        <h4 class="card-title text-danger">Confirm Form Deletion</h4>
+                        <p class="card-text">
+                            Are you sure you want to delete the form <strong>"{{ dynamic_form.name }}"</strong>?
+                        </p>
+                        
+                        <div class="alert alert-warning">
+                            <h6><i class="mdi mdi-information"></i> Warning</h6>
+                            <p class="mb-0">
+                                This action will permanently delete:
+                            </p>
+                            <ul class="text-left mt-2">
+                                <li>The form and all its field configurations</li>
+                                <li><strong>{{ dynamic_form.employees.count }} employee record(s)</strong> associated with this form</li>
+                                <li>All employee data stored in this form</li>
+                            </ul>
+                            <p class="mb-0 mt-2"><strong>This action cannot be undone!</strong></p>
+                        </div>
+                        
+                        <!-- Form Details -->
+                        <div class="card bg-light mb-3">
+                            <div class="card-body">
+                                <h6>Form Details:</h6>
+                                <p class="mb-1"><strong>Name:</strong> {{ dynamic_form.name }}</p>
+                                <p class="mb-1"><strong>Description:</strong> {{ dynamic_form.description|default:"No description" }}</p>
+                                <p class="mb-1"><strong>Fields:</strong> {{ dynamic_form.fields.count }}</p>
+                                <p class="mb-1"><strong>Employees:</strong> {{ dynamic_form.employees.count }}</p>
+                                <p class="mb-0"><strong>Created:</strong> {{ dynamic_form.created_at|date:"F d, Y H:i" }}</p>
+                            </div>
+                        </div>
+                        
+                        <!-- Action Buttons -->
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger btn-lg mr-3">
+                                <i class="mdi mdi-delete"></i> Yes, Delete Form
+                            </button>
+                        </form>
+                        
+                        <a href="{% url 'adminapp:form_detail' dynamic_form.id %}" class="btn btn-secondary btn-lg">
+                            <i class="mdi mdi-arrow-left"></i> Cancel
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Add extra confirmation on form submit
+    $('form').on('submit', function(e) {
+        if (!confirm('Are you absolutely sure you want to delete this form? This will permanently delete {{ dynamic_form.employees.count }} employee record(s) and cannot be undone!')) {
+            e.preventDefault();
+        }
+    });
+});
+</script>
+
+{% endblock %}

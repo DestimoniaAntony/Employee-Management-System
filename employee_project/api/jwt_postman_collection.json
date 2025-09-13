@@ -1,0 +1,425 @@
+{
+  "info": {
+    "name": "Employee Management System - JWT API",
+    "description": "Complete JWT API collection for Employee Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{access_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "access_token",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "refresh_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "JWT Authentication",
+      "item": [
+        {
+          "name": "JWT Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/jwt/login/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "jwt", "login", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.access && response.refresh) {",
+                  "        pm.collectionVariables.set('access_token', response.access);",
+                  "        pm.collectionVariables.set('refresh_token', response.refresh);",
+                  "        console.log('JWT tokens saved successfully');",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "JWT Refresh Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"refresh\": \"{{refresh_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/jwt/refresh/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "jwt", "refresh", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.access) {",
+                  "        pm.collectionVariables.set('access_token', response.access);",
+                  "        console.log('Access token refreshed successfully');",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "JWT Verify Token",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"token\": \"{{access_token}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/jwt/verify/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "jwt", "verify", ""]
+            }
+          }
+        },
+        {
+          "name": "JWT Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/jwt/logout/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "jwt", "logout", ""]
+            }
+          }
+        },
+        {
+          "name": "JWT User Profile",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/jwt/profile/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "jwt", "profile", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dynamic Forms (JWT)",
+      "item": [
+        {
+          "name": "List Forms",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/forms/?search=&is_active=",
+              "host": ["{{base_url}}"],
+              "path": ["forms", ""],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "is_active",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Form",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Employee Registration Form\",\n  \"description\": \"Form for new employee registration\",\n  \"is_active\": true,\n  \"fields\": [\n    {\n      \"label\": \"Full Name\",\n      \"field_type\": \"text\",\n      \"is_required\": true,\n      \"placeholder\": \"Enter your full name\",\n      \"order\": 1\n    },\n    {\n      \"label\": \"Email\",\n      \"field_type\": \"email\",\n      \"is_required\": true,\n      \"placeholder\": \"Enter your email\",\n      \"order\": 2\n    },\n    {\n      \"label\": \"Department\",\n      \"field_type\": \"select\",\n      \"is_required\": true,\n      \"options\": [\"IT\", \"HR\", \"Finance\", \"Marketing\"],\n      \"order\": 3\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/forms/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Form Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/forms/1/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Form",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Employee Registration Form\",\n  \"description\": \"Updated form for new employee registration\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/forms/1/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Delete Form",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/forms/1/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employees (JWT)",
+      "item": [
+        {
+          "name": "List Employees",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/?form_id=&search=",
+              "host": ["{{base_url}}"],
+              "path": ["employees", ""],
+              "query": [
+                {
+                  "key": "form_id",
+                  "value": ""
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"form_id\": 1,\n  \"data\": {\n    \"Full Name\": \"John Doe\",\n    \"Email\": \"john.doe@example.com\",\n    \"Department\": \"IT\",\n    \"Phone Number\": \"+1234567890\"\n  },\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/employees/",
+              "host": ["{{base_url}}"],
+              "path": ["employees", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Employee Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/1/",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"form_id\": 1,\n  \"data\": {\n    \"Full Name\": \"John Smith\",\n    \"Email\": \"john.smith@example.com\",\n    \"Department\": \"HR\",\n    \"Phone Number\": \"+1234567890\"\n  },\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/employees/1/",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Delete Employee",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/1/",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "1", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Stats (JWT)",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Bearer {{access_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/stats/",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "stats", ""]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

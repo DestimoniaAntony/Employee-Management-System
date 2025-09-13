@@ -1,0 +1,529 @@
+{
+  "info": {
+    "name": "Employee Management System API",
+    "description": "Complete API collection for Employee Management System",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{auth_token}}",
+        "type": "string"
+      }
+    ]
+  },
+  "variable": [
+    {
+      "key": "base_url",
+      "value": "http://localhost:8000/api",
+      "type": "string"
+    },
+    {
+      "key": "auth_token",
+      "value": "",
+      "type": "string"
+    }
+  ],
+  "item": [
+    {
+      "name": "Authentication",
+      "item": [
+        {
+          "name": "Login",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"admin123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login", ""]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "if (pm.response.code === 200) {",
+                  "    const response = pm.response.json();",
+                  "    if (response.success && response.token) {",
+                  "        pm.collectionVariables.set('auth_token', response.token);",
+                  "    }",
+                  "}"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Register",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"newuser\",\n  \"email\": \"newuser@example.com\",\n  \"first_name\": \"New\",\n  \"last_name\": \"User\",\n  \"password\": \"password123\",\n  \"password_confirm\": \"password123\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register", ""]
+            }
+          }
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/auth/logout/",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "logout", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dynamic Forms",
+      "item": [
+        {
+          "name": "List Forms",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/forms/?search=&is_active=",
+              "host": ["{{base_url}}"],
+              "path": ["forms", ""],
+              "query": [
+                {
+                  "key": "search",
+                  "value": ""
+                },
+                {
+                  "key": "is_active",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Form",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Employee Registration Form\",\n  \"description\": \"Form for new employee registration\",\n  \"is_active\": true,\n  \"fields\": [\n    {\n      \"label\": \"Full Name\",\n      \"field_type\": \"text\",\n      \"is_required\": true,\n      \"placeholder\": \"Enter your full name\",\n      \"order\": 1\n    },\n    {\n      \"label\": \"Email\",\n      \"field_type\": \"email\",\n      \"is_required\": true,\n      \"placeholder\": \"Enter your email\",\n      \"order\": 2\n    },\n    {\n      \"label\": \"Department\",\n      \"field_type\": \"select\",\n      \"is_required\": true,\n      \"options\": [\"IT\", \"HR\", \"Finance\", \"Marketing\"],\n      \"order\": 3\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/forms/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Form Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/forms/1/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Form",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Updated Employee Registration Form\",\n  \"description\": \"Updated form for new employee registration\",\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/forms/1/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Delete Form",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/forms/1/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Form Fields",
+      "item": [
+        {
+          "name": "List Form Fields",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/forms/1/fields/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", "fields", ""]
+            }
+          }
+        },
+        {
+          "name": "Add Form Field",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Phone Number\",\n  \"field_type\": \"text\",\n  \"is_required\": false,\n  \"placeholder\": \"Enter your phone number\",\n  \"order\": 4\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/forms/1/fields/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", "fields", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Field Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/forms/1/fields/1/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", "fields", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Field",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"label\": \"Updated Phone Number\",\n  \"field_type\": \"text\",\n  \"is_required\": true,\n  \"placeholder\": \"Enter your phone number\",\n  \"order\": 4\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/forms/1/fields/1/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", "fields", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Delete Field",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/forms/1/fields/1/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", "fields", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Bulk Create Fields",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"fields\": [\n    {\n      \"label\": \"Address\",\n      \"field_type\": \"textarea\",\n      \"is_required\": false,\n      \"order\": 5\n    },\n    {\n      \"label\": \"Date of Birth\",\n      \"field_type\": \"date\",\n      \"is_required\": true,\n      \"order\": 6\n    }\n  ]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/forms/1/bulk-fields/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", "bulk-fields", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Employees",
+      "item": [
+        {
+          "name": "List Employees",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/?form_id=&search=",
+              "host": ["{{base_url}}"],
+              "path": ["employees", ""],
+              "query": [
+                {
+                  "key": "form_id",
+                  "value": ""
+                },
+                {
+                  "key": "search",
+                  "value": ""
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Create Employee",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"form_id\": 1,\n  \"data\": {\n    \"Full Name\": \"John Doe\",\n    \"Email\": \"john.doe@example.com\",\n    \"Department\": \"IT\",\n    \"Phone Number\": \"+1234567890\"\n  },\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/employees/",
+              "host": ["{{base_url}}"],
+              "path": ["employees", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Employee Detail",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/1/",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Update Employee",
+          "request": {
+            "method": "PUT",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              },
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"form_id\": 1,\n  \"data\": {\n    \"Full Name\": \"John Smith\",\n    \"Email\": \"john.smith@example.com\",\n    \"Department\": \"HR\",\n    \"Phone Number\": \"+1234567890\"\n  },\n  \"is_active\": true\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/employees/1/",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Delete Employee",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/employees/1/",
+              "host": ["{{base_url}}"],
+              "path": ["employees", "1", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Employees by Form",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/forms/1/employees/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", "employees", ""]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "Dashboard & Stats",
+      "item": [
+        {
+          "name": "Get Dashboard Stats",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/dashboard/stats/",
+              "host": ["{{base_url}}"],
+              "path": ["dashboard", "stats", ""]
+            }
+          }
+        },
+        {
+          "name": "Get Form Fields List",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Authorization",
+                "value": "Token {{auth_token}}"
+              }
+            ],
+            "url": {
+              "raw": "{{base_url}}/forms/1/fields-list/",
+              "host": ["{{base_url}}"],
+              "path": ["forms", "1", "fields-list", ""]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

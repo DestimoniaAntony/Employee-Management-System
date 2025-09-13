@@ -1,0 +1,458 @@
+{% extends 'admin/base.html' %}
+{% load static %}
+
+{% block content %}
+<style>
+/* Custom responsive styles for employee detail */
+@media (max-width: 768px) {
+    .page-titles {
+        padding: 15px 0;
+    }
+    
+    .page-titles h3 {
+        font-size: 1.5rem;
+        margin-bottom: 10px;
+    }
+    
+    .breadcrumb {
+        font-size: 0.875rem;
+    }
+    
+    .card-body {
+        padding: 1rem;
+    }
+    
+    .table-responsive {
+        font-size: 0.875rem;
+    }
+    
+    .btn {
+        font-size: 0.875rem;
+        padding: 0.5rem 1rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .container-fluid {
+        padding: 10px;
+    }
+    
+    .card {
+        margin-bottom: 1rem;
+    }
+    
+    .table td, .table th {
+        padding: 0.5rem 0.25rem;
+        font-size: 0.8rem;
+    }
+    
+    .btn {
+        font-size: 0.8rem;
+        padding: 0.5rem 0.75rem;
+    }
+}
+
+/* Card hover effects */
+.card {
+    transition: transform 0.2s ease-in-out, box-shadow 0.2s ease-in-out;
+}
+
+.card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+/* Button hover effects */
+.btn {
+    transition: all 0.2s ease-in-out;
+}
+
+.btn:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+}
+
+/* Status badges */
+.badge {
+    font-size: 0.75rem;
+    padding: 0.375rem 0.75rem;
+}
+
+/* Employee data display */
+.employee-data-item {
+    background: #f8f9fa;
+    border: 1px solid #dee2e6;
+    border-radius: 6px;
+    padding: 1rem;
+    margin-bottom: 1rem;
+    transition: all 0.2s ease;
+}
+
+.employee-data-item:hover {
+    background: #e9ecef;
+    transform: translateY(-1px);
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.employee-data-label {
+    font-weight: 600;
+    color: #495057;
+    margin-bottom: 0.5rem;
+    font-size: 0.9rem;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.employee-data-value {
+    color: #212529;
+    font-size: 1rem;
+    word-break: break-word;
+}
+
+.employee-data-value.empty {
+    color: #6c757d;
+    font-style: italic;
+}
+
+/* Action buttons */
+.action-buttons .btn {
+    margin: 0 2px;
+}
+
+@media (max-width: 576px) {
+    .action-buttons .btn {
+        margin: 2px 0;
+        display: block;
+        width: 100%;
+    }
+}
+
+/* Stats cards */
+.stats-card {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+.stats-card .stats-number {
+    font-size: 2rem;
+    font-weight: bold;
+    margin-bottom: 0.5rem;
+}
+
+.stats-card .stats-label {
+    font-size: 0.9rem;
+    opacity: 0.9;
+}
+
+/* Form info card */
+.form-info-card {
+    background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    color: white;
+    border-radius: 10px;
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+}
+
+/* Timeline */
+.timeline {
+    position: relative;
+    padding-left: 2rem;
+}
+
+.timeline::before {
+    content: '';
+    position: absolute;
+    left: 0.75rem;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: #dee2e6;
+}
+
+.timeline-item {
+    position: relative;
+    margin-bottom: 1.5rem;
+}
+
+.timeline-item::before {
+    content: '';
+    position: absolute;
+    left: -1.75rem;
+    top: 0.5rem;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #007bff;
+    border: 3px solid white;
+    box-shadow: 0 0 0 3px #dee2e6;
+}
+
+.timeline-item.created::before {
+    background: #28a745;
+}
+
+.timeline-item.updated::before {
+    background: #ffc107;
+}
+</style>
+
+<div class="page-wrapper">
+    <!-- ============================================================== -->
+    <!-- Bread crumb and right sidebar toggle -->
+    <!-- ============================================================== -->
+    <div class="page-breadcrumb">
+        <div class="row">
+            <div class="col-12 d-flex no-block align-items-center">
+                <h4 class="page-title">Employee Details</h4>
+                <div class="ml-auto text-right">
+                    <nav aria-label="breadcrumb">
+                        <ol class="breadcrumb">
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'adminapp:index' %}">Admin</a>
+                            </li>
+                            <li class="breadcrumb-item">
+                                <a href="{% url 'adminapp:employee_list' %}">Employees</a>
+                            </li>
+                            <li class="breadcrumb-item active" aria-current="page">{{ employee }}</li>
+                        </ol>
+                    </nav>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- ============================================================== -->
+    <!-- End Bread crumb and right sidebar toggle -->
+    <!-- ============================================================== -->
+    
+    <!-- ============================================================== -->
+    <!-- Container fluid  -->
+    <!-- ============================================================== -->
+    <div class="container-fluid">
+        <!-- ============================================================== -->
+        <!-- Start Page Content -->
+        <!-- ============================================================== -->
+        
+        <!-- Employee Header -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h4 class="card-title mb-0">{{ employee }}</h4>
+                                <p class="text-muted mb-0">
+                                    Employee record created using "{{ employee.form.name }}" form
+                                </p>
+                                <small class="text-muted">
+                                    Created by {{ employee.created_by.username }} on {{ employee.created_at|date:"F d, Y H:i" }}
+                                </small>
+                            </div>
+                            <div class="action-buttons">
+                                {% if employee.is_active %}
+                                    <span class="badge badge-success">Active</span>
+                                {% else %}
+                                    <span class="badge badge-secondary">Inactive</span>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Statistics Cards -->
+        <div class="row">
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card">
+                    <div class="stats-number">{{ employee.data.items|length }}</div>
+                    <div class="stats-label">Data Fields</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                    <div class="stats-number">
+                        {% if employee.updated_at %}
+                            {{ employee.updated_at|timesince }}
+                        {% else %}
+                            Never
+                        {% endif %}
+                    </div>
+                    <div class="stats-label">Last Updated</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                    <div class="stats-number">{{ employee.created_at|timesince }}</div>
+                    <div class="stats-label">Created At</div>
+                </div>
+            </div>
+            <div class="col-md-3 col-sm-6">
+                <div class="stats-card" style="background: linear-gradient(135deg, #b3d4f0 0%, #00f2fe 100%);">
+                    <div class="stats-number" style="font-size: 14px; line-height: 1.2; word-wrap: break-word; overflow-wrap: break-word; max-height: 2.4em; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{ employee.form.name|truncatechars:30 }}</div>
+                    <div class="stats-label">Form Used</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body text-center">
+                        <div class="action-buttons">
+                            <a href="{% url 'adminapp:employee_edit' employee.id %}" class="btn btn-warning">
+                                <i class="mdi mdi-pencil"></i> Edit Employee
+                            </a>
+                            <a href="{% url 'adminapp:employee_delete' employee.id %}" class="btn btn-danger">
+                                <i class="mdi mdi-delete"></i> Delete Employee
+                            </a>
+                            <a href="{% url 'adminapp:form_detail' employee.form.id %}" class="btn btn-info">
+                                <i class="mdi mdi-form-select"></i> View Form
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee Data -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">
+                            <i class="mdi mdi-account-details"></i> Employee Data
+                        </h4>
+                        
+                        {% if employee.data %}
+                            <div class="row">
+                                {% for key, value in employee.data.items %}
+                                <div class="col-md-6 col-lg-4">
+                                    <div class="employee-data-item">
+                                        <div class="employee-data-label">{{ key|title }}</div>
+                                        <div class="employee-data-value {% if not value %}empty{% endif %}">
+                                            {% if value %}
+                                                {{ value }}
+                                            {% else %}
+                                                <em>No data provided</em>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endfor %}
+                            </div>
+                        {% else %}
+                            <!-- Empty State -->
+                            <div class="text-center py-5">
+                                <i class="mdi mdi-account-off" style="font-size: 4rem; color: #6c757d;"></i>
+                                <h4 class="mt-3">No Data Available</h4>
+                                <p class="text-muted">This employee record doesn't have any data yet.</p>
+                                <a href="{% url 'adminapp:employee_edit' employee.id %}" class="btn btn-primary">
+                                    <i class="mdi mdi-pencil"></i> Add Data
+                                </a>
+                            </div>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Employee Timeline -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">
+                            <i class="mdi mdi-timeline"></i> Activity Timeline
+                        </h4>
+                        
+                        <div class="timeline">
+                            <div class="timeline-item created">
+                                <h6>Employee Created</h6>
+                                <p class="text-muted mb-1">
+                                    Employee record was created using the "{{ employee.form.name }}" form.
+                                </p>
+                                <small class="text-muted">
+                                    {{ employee.created_at|date:"F d, Y H:i" }} by {{ employee.created_by.username }}
+                                </small>
+                            </div>
+                            
+                            {% if employee.updated_at and employee.updated_at != employee.created_at %}
+                            <div class="timeline-item updated">
+                                <h6>Employee Updated</h6>
+                                <p class="text-muted mb-1">
+                                    Employee data was last modified.
+                                </p>
+                                <small class="text-muted">
+                                    {{ employee.updated_at|date:"F d, Y H:i" }}
+                                </small>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Form Information -->
+        <div class="row">
+            <div class="col-12">
+                <div class="card">
+                    <div class="card-body">
+                        <h4 class="card-title">
+                            <i class="mdi mdi-information"></i> Form Information
+                        </h4>
+                        <div class="table-responsive">
+                            <table class="table table-striped">
+                                <tbody>
+                                    <tr>
+                                        <td class="font-weight-bold" style="width: 30%;">Form Name:</td>
+                                        <td>{{ employee.form.name }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-weight-bold">Form Description:</td>
+                                        <td>{{ employee.form.description|default:"No description" }}</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-weight-bold">Form Fields:</td>
+                                        <td>{{ employee.form.fields.count }} fields</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-weight-bold">Form Status:</td>
+                                        <td>
+                                            {% if employee.form.is_active %}
+                                                <span class="badge badge-success">Active</span>
+                                            {% else %}
+                                                <span class="badge badge-secondary">Inactive</span>
+                                            {% endif %}
+                                        </td>
+                                    </tr>
+                                    <tr>
+                                        <td class="font-weight-bold">Form Created:</td>
+                                        <td>{{ employee.form.created_at|date:"F d, Y H:i" }}</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+$(document).ready(function() {
+    // Add confirmation for delete actions
+    $('.btn-danger').on('click', function(e) {
+        if (!confirm('Are you sure you want to delete this employee record? This action cannot be undone.')) {
+            e.preventDefault();
+        }
+    });
+});
+</script>
+
+{% endblock %}
